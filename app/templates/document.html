@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_blocks.html" import render_blocks %}
+{% block title %}{{ doc.title }} · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page" data-clear-draft="{{ gen.id if request.query_params.get('new') else '' }}">
+  <nav class="breadcrumbs"><a href="/documents">My documents</a> <span>/</span> {{ gen.name }}</nav>
+  <div class="layout-doc">
+    {% if not exportable %}<p class="print-note">Unlock this document to download a print-ready PDF.</p>{% endif %}
+    <article class="paper {{ 'paper-locked' if not exportable }}">
+      {% if not exportable %}<span class="paper-ribbon">Preview</span>{% endif %}
+      {{ render_blocks(blocks) }}
+    </article>
+
+    <aside class="sidebar sticky">
+      <div class="card">
+        <h2 class="card-title">
+          {% if exportable %}{{ icon("unlock", "icon icon-sm") }} Ready to export{% else %}{{ icon("lock", "icon icon-sm") }} Export{% endif %}
+        </h2>
+        {% if exportable %}
+          <div class="export-list">
+            {% for fmt in gen.export_formats %}
+            <a class="btn btn-secondary btn-block" href="/documents/{{ doc.id }}/export/{{ fmt }}" download>
+              {{ icon("download", "icon icon-sm") }} {{ gen.label_for(fmt) }}
+            </a>
+            {% endfor %}
+          </div>
+          <p class="muted small">
+            {% if user.is_premium %}Unlimited with Premium.{% else %}Unlocked: download again any time, including after refinements.{% endif %}
+          </p>
+        {% else %}
+          <p class="small">Formats: {% for fmt in gen.export_formats %}{{ gen.label_for(fmt) }}{{ ", " if not loop.last }}{% endfor %}</p>
+          {% if user.export_credits > 0 %}
+            <form method="post" action="/documents/{{ doc.id }}/unlock">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button class="btn btn-primary btn-block" type="submit">{{ icon("unlock", "icon icon-sm") }} Unlock with 1 credit</button>
+            </form>
+            <p class="muted small">You have {{ user.export_credits }} credit{{ "" if user.export_credits == 1 else "s" }}. One credit unlocks every format of this document.</p>
+          {% else %}
+            <form method="post" action="/billing/checkout">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <input type="hidden" name="product_id" value="export_1">
+              <input type="hidden" name="return_to" value="/documents/{{ doc.id }}">
+              <button class="btn btn-primary btn-block" type="submit">Export for {{ products.export_1.price_display }}</button>
+            </form>
+            <form method="post" action="/billing/checkout">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <input type="hidden" name="product_id" value="premium_monthly">
+              <input type="hidden" name="return_to" value="/documents/{{ doc.id }}">
+              <button class="btn btn-ghost btn-block" type="submit">Unlimited with Premium · {{ products.premium_monthly.price_display }}</button>
+            </form>
+            <p class="muted small"><a href="/pricing?return_to=/documents/{{ doc.id }}">See all options</a></p>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ icon("wand", "icon icon-sm") }} Refine</h2>
+        <form method="post" action="/documents/{{ doc.id }}/refine" data-generate>
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <label class="sr-only" for="instruction">What should change?</label>
+          <textarea id="instruction" name="instruction" rows="3" maxlength="1000" required
+            placeholder="{{ {'resume': 'e.g. Make the summary punchier and emphasize leadership', 'cover_letter': 'e.g. Shorter, and mention my remote-work experience', 'meal_plan': 'e.g. Swap Thursday dinner for something with fish', 'names': 'e.g. More playful, single-word names', 'logo': 'e.g. Try warmer colors and a rounder mark'}.get(gen.id, 'What should change?') }}"></textarea>
+          <button class="btn btn-secondary btn-block" type="submit" data-busy-label="Refining…">Apply changes</button>
+          <div class="generating" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="muted small">Refining, usually 20-60 seconds…</p>
+          </div>
+        </form>
+        <p class="muted small">{{ quota_used }} of {{ quota_limit }} generations used today · revision {{ doc.revision }}</p>
+      </div>
+
+      <div class="card card-soft doc-actions">
+        <a href="/tools/{{ gen.id }}?from_doc={{ doc.id }}">{{ icon("edit", "icon icon-sm") }} Edit answers and regenerate</a>
+        <form method="post" action="/documents/{{ doc.id }}/delete" data-confirm="Delete this document? This can't be undone.">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="link-button danger" type="submit">{{ icon("trash", "icon icon-sm") }} Delete document</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

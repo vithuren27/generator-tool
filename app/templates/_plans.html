@@ -1,0 +1,58 @@
+{% from "_icons.html" import icon %}
+{% set rt = return_to if return_to is defined and return_to else "" %}
+<div class="plans">
+  <div class="plan">
+    <h3>Free</h3>
+    <p class="plan-price">$0</p>
+    <ul class="plan-list">
+      <li>{{ icon("check", "icon icon-sm") }} Every generator</li>
+      <li>{{ icon("check", "icon icon-sm") }} {{ settings.free_daily_generations }} generations a day</li>
+      <li>{{ icon("check", "icon icon-sm") }} Full preview and refinements</li>
+    </ul>
+    {% if not user %}<a class="btn btn-ghost btn-block" href="/signup">Sign up free</a>
+    {% else %}<span class="btn btn-ghost btn-block is-static">Included</span>{% endif %}
+  </div>
+
+  <div class="plan">
+    <h3>Pay per export</h3>
+    <p class="plan-price">{{ products.export_1.price_display }} <span>per document</span></p>
+    <ul class="plan-list">
+      <li>{{ icon("check", "icon icon-sm") }} One credit unlocks every format of a document</li>
+      <li>{{ icon("check", "icon icon-sm") }} Re-download any time, even after edits</li>
+      <li>{{ icon("check", "icon icon-sm") }} {{ products.export_5.name }}: {{ products.export_5.price_display }}</li>
+    </ul>
+    <div class="plan-buy">
+      {% for pid in ["export_1", "export_5"] %}
+      <form method="post" action="/billing/checkout">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="product_id" value="{{ pid }}">
+        <input type="hidden" name="return_to" value="{{ rt }}">
+        <button class="btn {{ 'btn-secondary' if pid == 'export_1' else 'btn-ghost' }} btn-block" type="submit">
+          Buy {{ products[pid].credits }} credit{{ "s" if products[pid].credits > 1 else "" }} · {{ products[pid].price_display }}
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="plan plan-featured">
+    <span class="plan-badge">Best value</span>
+    <h3>Premium</h3>
+    <p class="plan-price">{{ products.premium_monthly.price_display }}</p>
+    <ul class="plan-list">
+      <li>{{ icon("check", "icon icon-sm") }} Unlimited exports, every format</li>
+      <li>{{ icon("check", "icon icon-sm") }} {{ settings.premium_daily_generations }} generations a day</li>
+      <li>{{ icon("check", "icon icon-sm") }} Cancel any time</li>
+    </ul>
+    {% if user and user.is_premium %}
+      <span class="btn btn-primary btn-block is-static">{{ icon("check", "icon icon-sm") }} You're on Premium</span>
+    {% else %}
+    <form method="post" action="/billing/checkout">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <input type="hidden" name="product_id" value="premium_monthly">
+      <input type="hidden" name="return_to" value="{{ rt }}">
+      <button class="btn btn-primary btn-block" type="submit">Go Premium</button>
+    </form>
+    {% endif %}
+  </div>
+</div>

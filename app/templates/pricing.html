@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Pricing · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head page-head-center">
+    <h1>Pay for what you export</h1>
+    <p class="lead">Generating and previewing are free. Buy credits when you need a file, or go Premium for unlimited exports.</p>
+  </div>
+  {% include "_plans.html" %}
+  <div class="faq">
+    <h2 class="section-title">Questions</h2>
+    <details><summary>What does one export credit buy?</summary>
+      <p>One credit unlocks a single document in every format it offers (for example PDF, Word and Markdown for a resume). You can download it again whenever you like, even after refining it.</p></details>
+    <details><summary>Do credits expire?</summary><p>No. Unused credits stay on your account.</p></details>
+    <details><summary>What happens if I cancel Premium?</summary>
+      <p>You keep Premium until the end of the billing period. Documents you exported while on Premium stay downloadable afterwards.</p></details>
+    <details><summary>How are payments handled?</summary>
+      <p>Payments go through Stripe. We never see or store your card details.</p></details>
+  </div>
+</div>
+{% endblock %}

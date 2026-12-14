@@ -1,0 +1,39 @@
+{% macro render_blocks(blocks) -%}
+{% for b in blocks %}
+  {% if b.kind == "title" %}
+    <h1 class="doc-title">{{ b.text }}</h1>
+    {% if b.subtitle %}<p class="doc-subtitle">{{ b.subtitle }}</p>{% endif %}
+  {% elif b.kind == "contact" %}
+    <p class="doc-contact">{% for item in b.items %}<span>{{ item }}</span>{% endfor %}</p>
+  {% elif b.kind == "section" %}
+    <h2 class="doc-section">{{ b.text }}</h2>
+  {% elif b.kind == "entry" %}
+    <div class="doc-entry">
+      <div class="doc-entry-head">
+        <h3>{{ b.title }}</h3>
+        {% if b.meta %}<span class="doc-meta">{{ b.meta }}</span>{% endif %}
+      </div>
+      {% if b.subtitle %}<p class="doc-entry-sub">{{ b.subtitle }}</p>{% endif %}
+    </div>
+  {% elif b.kind == "paragraph" %}
+    <p class="doc-p doc-p-{{ b.style }}">{{ b.text }}</p>
+  {% elif b.kind == "bullets" %}
+    <ul class="doc-bullets">{% for item in b.items %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% elif b.kind == "table" %}
+    <div class="doc-table-wrap"><table class="doc-table">
+      <thead><tr>{% for h in b.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in b.rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+  {% elif b.kind == "swatches" %}
+    <div class="doc-swatches">
+      {% for hex, name in b.colors %}
+      <span class="swatch"><span class="swatch-chip" style="background: {{ hex }}"></span>{{ name }} <code>{{ hex }}</code></span>
+      {% endfor %}
+    </div>
+  {% elif b.kind == "svg" %}
+    <figure class="doc-svg"><img src="{{ b.markup | svg_uri }}" alt="{{ b.caption }} logo concept" width="240" height="240"></figure>
+  {% elif b.kind == "notice" %}
+    <p class="doc-notice">{{ b.text }}</p>
+  {% endif %}
+{% endfor %}
+{%- endmacro %}

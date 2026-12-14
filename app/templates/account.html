@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Account · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page narrow">
+  <div class="page-head page-head-row">
+    <div>
+      <h1>Account</h1>
+      <p class="muted">{{ user.email }}</p>
+    </div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn btn-ghost" type="submit">Log out</button>
+    </form>
+  </div>
+
+  <div class="stat-grid">
+    <div class="card stat">
+      <span class="stat-label">Plan</span>
+      <span class="stat-value">{{ "Premium" if user.is_premium else "Free" }}</span>
+      {% if user.is_premium and user.premium_renews_at %}<span class="muted small">Renews {{ user.premium_renews_at | date }}</span>
+      {% elif user.subscription_status and not user.is_premium %}<span class="muted small">Subscription {{ user.subscription_status }}</span>{% endif %}
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Export credits</span>
+      <span class="stat-value">{{ "Unlimited" if user.is_premium else user.export_credits }}</span>
+      {% if user.is_premium and user.export_credits %}<span class="muted small">{{ user.export_credits }} credits saved for later</span>{% endif %}
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Generations today</span>
+      <span class="stat-value">{{ quota_used }} <small>/ {{ quota_limit }}</small></span>
+      <span class="muted small">Rolling 24 hours</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Documents</span>
+      <span class="stat-value">{{ doc_count }}</span>
+      <a class="small" href="/documents">View all</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Billing</h2>
+    <div class="button-row">
+      {% if user.is_premium %}
+        {% if settings.demo_payments %}
+        <form method="post" action="/billing/demo-cancel">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn btn-ghost" type="submit">Cancel Premium (demo)</button>
+        </form>
+        {% else %}
+        <form method="post" action="/billing/portal">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn btn-secondary" type="submit">Manage subscription</button>
+        </form>
+        {% endif %}
+      {% else %}
+        <a class="btn btn-primary" href="/pricing">Go Premium or buy credits</a>
+        {% if user.stripe_customer_id and not settings.demo_payments %}
+        <form method="post" action="/billing/portal">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn btn-ghost" type="submit">Billing history & invoices</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    {% if payments %}
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Purchase</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.created_at | date }}</td>
+          <td>{{ products[p.product_id].name if p.product_id in products else p.product_id }}{% if p.provider == "demo" %} <span class="pill">demo</span>{% endif %}</td>
+          <td>${{ "%.2f" | format(p.amount_cents / 100) }} {{ p.currency | upper }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted small">No purchases yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

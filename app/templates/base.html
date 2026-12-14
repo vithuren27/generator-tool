@@ -1,0 +1,61 @@
+{% from "_icons.html" import icon %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Generator Studio{% endblock %}</title>
+  <meta name="description" content="AI resume, cover letter, meal plan, name and logo generators. Preview free, export when ready.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M16 7l2.4 6.6L25 16l-6.6 2.4L16 25l-2.4-6.6L7 16l6.6-2.4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  {% if settings.demo_ai or settings.demo_payments %}
+  <div class="demo-banner">
+    Demo mode:
+    {% if settings.demo_ai %}AI output is sample data (set <code>ANTHROPIC_API_KEY</code> for real generations){% endif %}{% if settings.demo_ai and settings.demo_payments %} · {% endif %}{% if settings.demo_payments %}purchases are simulated, no charges{% endif %}.
+  </div>
+  {% endif %}
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-mark">{{ icon("sparkle") }}</span>
+        Generator Studio
+      </a>
+      <nav class="nav-links">
+        <a href="/#tools">Tools</a>
+        <a href="/pricing">Pricing</a>
+        {% if user %}
+          <a href="/documents">My documents</a>
+          <a href="/account" class="nav-account">
+            {% if user.is_premium %}<span class="pill pill-premium">Premium</span>
+            {% else %}<span class="pill">{{ credits_left }} credit{{ "" if credits_left == 1 else "s" }}</span>{% endif %}
+            Account
+          </a>
+        {% else %}
+          <a href="/login">Log in</a>
+          <a href="/signup" class="btn btn-primary btn-sm">Sign up free</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% if flashes %}
+    <div class="container flashes">
+      {% for kind, message in flashes %}
+      <div class="flash flash-{{ kind }}" role="status">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; Generator Studio</span>
+      <span class="muted">AI output can contain mistakes. Review everything before you use it.</span>
+    </div>
+  </footer>
+</body>
+</html>

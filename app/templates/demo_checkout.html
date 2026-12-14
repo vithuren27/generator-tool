@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Demo checkout · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page auth">
+  <form class="card form auth-card" method="post" action="/billing/demo-checkout">
+    <p class="eyebrow">Demo checkout</p>
+    <h1>{{ product.name }}</h1>
+    <p class="plan-price">{{ product.price_display }}</p>
+    <p class="muted">{{ product.blurb }}</p>
+    <div class="flash flash-info">
+      Payments are in demo mode, so nothing is charged. Set <code>STRIPE_SECRET_KEY</code> to use real Stripe Checkout.
+    </div>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <input type="hidden" name="return_to" value="{{ return_to }}">
+    <button class="btn btn-primary btn-block btn-lg" type="submit">Complete demo purchase</button>
+    <p class="center small"><a href="/pricing">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

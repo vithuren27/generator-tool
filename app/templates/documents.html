@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My documents · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head page-head-row">
+    <h1>My documents</h1>
+    <a class="btn btn-primary" href="/#tools">{{ icon("sparkle", "icon icon-sm") }} New</a>
+  </div>
+  {% if docs %}
+  <ul class="doc-list">
+    {% for doc in docs %}
+    {% set g = generators.get(doc.generator_id) %}
+    <li>
+      <a class="doc-row" href="/documents/{{ doc.id }}">
+        <span class="tool-icon tool-{{ g.icon if g else 'resume' }}">{{ icon(g.icon if g else "resume") }}</span>
+        <span class="doc-row-main">
+          <strong>{{ doc.title }}</strong>
+          <span class="muted small">{{ g.name if g else doc.generator_id }} · updated {{ doc.updated_at | date }}</span>
+        </span>
+        {% if doc.unlocked or user.is_premium %}
+          <span class="pill pill-success">{{ icon("unlock", "icon icon-xs") }} Exportable</span>
+        {% else %}
+          <span class="pill">{{ icon("lock", "icon icon-xs") }} Preview</span>
+        {% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card empty">
+    <h2>Nothing here yet</h2>
+    <p class="muted">Pick a tool to create your first document. Previews are free.</p>
+    <a class="btn btn-primary" href="/#tools">Browse tools</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log in · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page auth">
+  <form class="card form auth-card" method="post" action="/login">
+    <h1>Welcome back</h1>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
+    <p class="muted small center">New here? <a href="/signup?next={{ next | urlencode }}">Create a free account</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">{{ icon("sparkle", "icon icon-sm") }} AI generator tools</p>
+    <h1>Polished documents and fresh ideas, in about a minute.</h1>
+    <p class="lead">Resumes, cover letters, meal plans, names and logo concepts. Preview everything free, then export a clean PDF, Word file or SVG when you're happy with it.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="#tools">Choose a tool {{ icon("arrow", "icon icon-sm") }}</a>
+      <a class="btn btn-ghost btn-lg" href="/pricing">See pricing</a>
+    </div>
+  </div>
+</section>
+
+<section id="tools" class="container section">
+  <div class="tool-grid">
+    {% for gen in generators.values() %}
+    <a class="tool-card tool-{{ gen.icon }}" href="/tools/{{ gen.id }}">
+      <span class="tool-icon">{{ icon(gen.icon) }}</span>
+      <h2>{{ gen.name }}</h2>
+      <p>{{ gen.tagline }}</p>
+      <span class="tool-formats">
+        {% for fmt in gen.export_formats %}<span class="chip">{{ gen.label_for(fmt) }}</span>{% endfor %}
+      </span>
+      <span class="tool-cta">Start {{ icon("arrow", "icon icon-sm") }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section">
+  <h2 class="section-title">How it works</h2>
+  <ol class="steps">
+    <li><span class="step-num">1</span><h3>Describe what you need</h3><p>Answer a few questions. Rough notes are fine.</p></li>
+    <li><span class="step-num">2</span><h3>Preview and refine, free</h3><p>See the full result instantly and ask for changes in plain English.</p></li>
+    <li><span class="step-num">3</span><h3>Export when it's right</h3><p>Pay per export or go Premium for unlimited downloads.</p></li>
+  </ol>
+</section>
+
+<section class="container section">
+  <h2 class="section-title">Simple pricing</h2>
+  {% include "_plans.html" %}
+</section>
+{% endblock %}

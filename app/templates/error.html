@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Generator Studio{% endblock %}
+{% block content %}
+<div class="container page auth">
+  <div class="card empty">
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <a class="btn btn-primary" href="/">Go home</a>
+  </div>
+</div>
+{% endblock %}
