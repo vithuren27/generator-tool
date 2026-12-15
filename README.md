@@ -1,4 +1,4 @@
-# AI Generator Studio
+# Generator Tool
 
 A web app with AI generator tools that people pay to export:
 
