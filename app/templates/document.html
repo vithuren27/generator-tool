@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_blocks.html" import render_blocks %}
-{% block title %}{{ doc.title }} · Generator Studio{% endblock %}
+{% block title %}{{ doc.title }} · Generator Tool{% endblock %}
 {% block content %}
 <div class="container page" data-clear-draft="{{ gen.id if request.query_params.get('new') else '' }}">
   <nav class="breadcrumbs"><a href="/documents">My documents</a> <span>/</span> {{ gen.name }}</nav>

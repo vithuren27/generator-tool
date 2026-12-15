@@ -148,8 +148,8 @@ against a mocked HTTP transport, and the Stripe tests verify real webhook signat
 ## Deploying
 
 ```bash
-docker build -t generator-studio .
-docker run -p 8000:8000 --env-file .env -v studio-data:/srv/data generator-studio
+docker build -t generator-tool .
+docker run -p 8000:8000 --env-file .env -v generator-tool-data:/srv/data generator-tool
 ```
 
 Or run `uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --proxy-headers`

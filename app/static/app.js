@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var DRAFT_PREFIX = "studio:draft:";
+  var DRAFT_PREFIX = "generator-tool:draft:";
 
   function storage() {
     try { return window.localStorage; } catch (e) { return null; }

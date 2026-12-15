@@ -45,7 +45,7 @@ def create_app(
     for noisy in ("httpx", "httpx2", "stripe"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    app = FastAPI(title="AI Generator Studio", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Generator Tool", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.SessionLocal = init_db(settings.database_url)
     if llm is _UNSET:
@@ -60,7 +60,7 @@ def create_app(
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.secret_key,
-        session_cookie="studio_session",
+        session_cookie="generator_tool_session",
         max_age=14 * 24 * 3600,
         same_site="lax",
         https_only=settings.is_production,

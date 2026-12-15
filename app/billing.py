@@ -116,7 +116,7 @@ class Billing:
         price_data: dict[str, Any] = {
             "currency": self.settings.currency,
             "unit_amount": product.price_cents,
-            "product_data": {"name": f"AI Generator Studio - {product.name}"},
+            "product_data": {"name": f"Generator Tool - {product.name}"},
         }
         if product.interval:
             price_data["recurring"] = {"interval": product.interval}

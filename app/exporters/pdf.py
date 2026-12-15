@@ -51,7 +51,7 @@ class _Doc(FPDF):
     def __init__(self, title: str):
         super().__init__(format="Letter")
         self.set_title(title)
-        self.set_creator("AI Generator Studio")
+        self.set_creator("Generator Tool")
         self.set_margins(20, 18, 20)
         self.set_auto_page_break(True, margin=18)
         fonts = _unicode_fonts()
